@@ -10,10 +10,9 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-  cursor: none; /* We use custom cursor */
 }
 img, svg { display: block; max-width: 100%; }
-button { font-family: inherit; cursor: none; }
+button { font-family: inherit; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 
 /* ─── Custom Cursor ──────────────────────────── */
@@ -1092,7 +1091,7 @@ body:not(.landing-mode) .cta-banner {
   color: #6366f1;
   font-weight: 700;
   font-size: 0.875rem;
-  cursor: none;
+  cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
   transition: color 0.15s;

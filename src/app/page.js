@@ -188,6 +188,7 @@ function AuthModal({ open, onClose, onAuth }) {
 
 /* ── Header ───────────────────────────────────────────────────────────── */
 export function Header({ user, onSignIn, onSignOut, onNavigate, view }) {
+  const [profileOpen, setProfileOpen] = useState(false);
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -208,12 +209,79 @@ export function Header({ user, onSignIn, onSignOut, onNavigate, view }) {
         </nav>
         <div className="header-actions">
           {user ? (
-            <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <button className="btn btn-ghost btn-sm" onClick={() => onNavigate('dashboard')}>
                 Dashboard
               </button>
-              <button className="btn btn-outline btn-sm" onClick={onSignOut}>Sign out</button>
-            </>
+              
+              <div style={{ position: 'relative' }}>
+                <button 
+                  onClick={() => setProfileOpen(!profileOpen)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    cursor: 'pointer',
+                    display: 'block'
+                  }}>
+                  <div style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '50%',
+                    background: 'linear-gradient(135deg, #6366f1, #818cf8)',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 600,
+                    fontSize: '0.875rem',
+                    textTransform: 'uppercase',
+                    flexShrink: 0
+                  }}>
+                    {user.name ? user.name[0] : (user.email ? user.email[0] : 'U')}
+                  </div>
+                </button>
+
+                {profileOpen && (
+                  <>
+                    <div 
+                      onClick={() => setProfileOpen(false)}
+                      style={{ position: 'fixed', inset: 0, zIndex: 998, cursor: 'default' }}
+                    />
+                    <div style={{
+                      position: 'absolute',
+                      top: '40px',
+                      right: 0,
+                      width: '220px',
+                      background: '#09090b',
+                      border: '1px solid var(--border)',
+                      borderRadius: 'var(--radius)',
+                      padding: '16px',
+                      boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px rgba(0,0,0,0.5)',
+                      zIndex: 999,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                      backdropFilter: 'blur(16px)',
+                    }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                        <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.name || 'Founder'}</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</span>
+                      </div>
+                      <button 
+                        className="btn btn-outline btn-sm" 
+                        onClick={() => {
+                          setProfileOpen(false);
+                          onSignOut();
+                        }}
+                        style={{ width: '100%', justifyContent: 'center' }}>
+                        Sign out
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
           ) : (
             <>
               <button className="btn btn-ghost btn-sm" onClick={onSignIn}>Sign in</button>
@@ -253,54 +321,6 @@ function useScrollReveal(selector, options = {}) {
   }, [selector]);
 }
 
-/* ── Custom Cursor ────────────────────────────────────────────────────── */
-function CursorEffect() {
-  const dotRef = useRef(null);
-  const ringRef = useRef(null);
-  const mousePos = useRef({ x: -100, y: -100 });
-  const ringPos = useRef({ x: -100, y: -100 });
-  const rafRef = useRef(null);
-
-  useEffect(() => {
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-    if (!dot || !ring) return;
-
-    const onMove = (e) => {
-      mousePos.current = { x: e.clientX, y: e.clientY };
-      dot.style.left = e.clientX + 'px';
-      dot.style.top = e.clientY + 'px';
-
-      // Hover detection
-      const target = e.target;
-      const isClickable = target.closest('button, a, input, textarea, [role="button"], select');
-      document.body.classList.toggle('cursor-hover', !!isClickable);
-    };
-
-    const animate = () => {
-      // Ring lags behind with easing
-      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.14;
-      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.14;
-      ring.style.left = ringPos.current.x + 'px';
-      ring.style.top = ringPos.current.y + 'px';
-      rafRef.current = requestAnimationFrame(animate);
-    };
-
-    window.addEventListener('mousemove', onMove);
-    rafRef.current = requestAnimationFrame(animate);
-    return () => {
-      window.removeEventListener('mousemove', onMove);
-      cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
-
-  return (
-    <>
-      <div id="cursor-dot" ref={dotRef} />
-      <div id="cursor-ring" ref={ringRef} />
-    </>
-  );
-}
 
 /* ── Landing page sections ────────────────────────────────────────────── */
 function Hero({ onStart }) {
@@ -2240,7 +2260,6 @@ export default function App() {
 
   return (
     <>
-      <CursorEffect />
       {showIntro && (
         <CinematicIntro
           onEnter={() => {

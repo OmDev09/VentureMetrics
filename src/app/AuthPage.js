@@ -209,14 +209,7 @@ export default function AuthPage({ onAuth, onBack, showToast }) {
             <p>{mode === 'login' ? 'Sign in to your account to continue.' : 'Join 5,000+ founders validating their ideas.'}</p>
           </div>
 
-          {/* OAuth buttons */}
-          <div className="auth-oauth-grid">
-            <OAuthButton icon={GoogleIcon} label="Google" onClick={() => handleOAuth('Google')} />
-            <OAuthButton icon={Apple} label="Apple" onClick={() => handleOAuth('Apple')} />
-            <OAuthButton icon={GithubIcon} label="GitHub" onClick={() => handleOAuth('GitHub')} />
-          </div>
 
-          <AuthSeparator />
 
           {/* Email form */}
           <form className="auth-email-form" onSubmit={step === 'email' ? handleEmailContinue : handleSubmit}>
@@ -297,17 +290,17 @@ export default function AuthPage({ onAuth, onBack, showToast }) {
                     />
                   </div>
                   {error && <p className="auth-error">{error}</p>}
-                   <button
-                      type="submit"
-                      className="btn btn-primary auth-submit-btn"
-                      disabled={loading}
-                      style={{ width: '100%' }}
-                    >
-                      {loading
-                        ? <><Loader2 size={16} className="auth-spinner" /> Processing…</>
-                        : mode === 'login' ? 'Sign In' : 'Create Account'
-                      }
-                    </button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary auth-submit-btn"
+                    disabled={loading}
+                    style={{ width: '100%' }}
+                  >
+                    {loading
+                      ? <><Loader2 size={16} className="auth-spinner" /> Processing…</>
+                      : mode === 'login' ? 'Sign In' : 'Create Account'
+                    }
+                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
